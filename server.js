@@ -74,10 +74,24 @@ const transporter = nodemailer.createTransport({
     pass: EMAIL_PASS
   }
 });
-const auth = new google.auth.GoogleAuth({
-  keyFile: './credentials.json', // Path to your service account key file
-  scopes: ['https://www.googleapis.com/auth/spreadsheets'],
-});
+let auth;
+try {
+  if (process.env.GOOGLE_SERVICE_ACCOUNT) {
+    const serviceAccount = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT);
+    auth = new google.auth.GoogleAuth({
+      credentials: serviceAccount,
+      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+    });
+  } else {
+    auth = new google.auth.GoogleAuth({
+      keyFile: path.join(__dirname, 'credentials.json'),
+      scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+    });
+  }
+} catch (googleAuthError) {
+  console.error('Failed to initialize Google auth:', googleAuthError);
+  process.exit(1);
+}
 const sheets = google.sheets({ version: 'v4', auth });
 
 // Flyer HTML template

@@ -42,9 +42,24 @@ In `index.html`, find this line:
 const API_URL = 'http://localhost:3000';
 ```
 
-If deploying to a real server, change to your server's URL.
+If deploying to a real server, change it to your deployed backend URL.
 
-### 5. Access the Admin Dashboard
+### 5. Deploy the Backend to Render
+
+1. Push your repository to GitHub.
+2. Open https://render.com and create a new **Web Service**.
+3. Connect your GitHub repo and choose the right branch.
+4. Use `npm install` as the build command and `npm start` as the start command.
+5. Set the required environment variables in Render:
+   - `EMAIL_USER`
+   - `EMAIL_PASS`
+   - `EMAIL_FROM`
+   - `SPREADSHEET_ID`
+   - `ADMIN_EMAILS` (optional, comma-separated)
+   - `GOOGLE_SERVICE_ACCOUNT` (optional, JSON string if you do not want the `credentials.json` file in the repo)
+6. After deployment, use the Render URL in `API_URL` inside `index.html`.
+
+### 6. Access the Admin Dashboard
 
 Open `admin.html` in your browser:
 ```
