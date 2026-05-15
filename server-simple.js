@@ -53,12 +53,15 @@ const getEmailHtml = (name, ticketId) => `
     </div>
     <div style="background:#faf9ff;border-radius:8px;padding:16px;">
       <h3 style="font-size:14px;margin:0 0 12px;">Event Details</h3>
-      <p style="font-size:13px;margin:4px 0;">📅 <strong>Date:</strong> June 12-13, 2026</p>
+      <p style="font-size:13px;margin:4px 0;">📅 <strong>Date:</strong> June 13, 2026</p>
       <p style="font-size:13px;margin:4px 0;">📍 <strong>Venue:</strong> CAMC, Abule Egba, Lagos</p>
-      <p style="font-size:13px;margin:4px 0;">⏰ <strong>Time:</strong> 4:00PM - 2:00PM</p>
+      <p style="font-size:13px;margin:4px 0;">⏰ <strong>Start Time:</strong> 8:30 AM</p>
     </div>
     <p style="font-size:13px;color:#666;margin:20px 0;">Please screenshot this email and bring your ticket ID for check-in.</p>
     <p style="font-size:13px;color:#666;">See you in Lagos!</p>
+    <div style="text-align:center;margin:20px 0;">
+      <a href="http://localhost:3000/flyer" style="display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 28px;border-radius:10px;font-weight:700;font-size:13px;">View Full Event Flyer</a>
+    </div>
     <div style="margin-top:30px;padding-top:20px;border-top:1px solid #eee;">
       <p style="font-size:11px;color:#999;margin:0;">© 2026 National Youth Congress · CAMC</p>
     </div>
@@ -137,7 +140,17 @@ async function handleApi(req, res) {
         return sendJson(res, 400, { success: false, message: 'Missing required fields' });
       }
       
-      const ticketId = 'NYC-' + String(data.count + 1).padStart(3, '0');
+      const currentCount = Number.isInteger(data.count)
+        ? data.count
+        : (Array.isArray(data.registrations) ? data.registrations.length : 0);
+      const highestId = Array.isArray(data.registrations)
+        ? data.registrations.reduce((max, item) => {
+            const match = /^NYC-(\d{3})$/.exec(item.id);
+            return match ? Math.max(max, Number(match[1])) : max;
+          }, 0)
+        : 0;
+      const nextNumber = Math.max(currentCount, highestId) + 1;
+      const ticketId = 'NYC-' + String(nextNumber).padStart(3, '0');
       const registration = {
         id: ticketId, name, email, phone, gender, ageGroup, city,
         parish: parish || '', registeredAt: new Date().toISOString(),
@@ -145,7 +158,7 @@ async function handleApi(req, res) {
       };
       
       data.registrations.push(registration);
-      data.count++;
+      data.count = nextNumber;
       fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
       
       // Send confirmation email
@@ -220,6 +233,37 @@ async function handleApi(req, res) {
 // Create server
 const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
+  
+  // Flyer route
+  if (parsedUrl.pathname === '/flyer') {
+    const flyerHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>NYC 2026 Event Flyer</title>
+        <style>
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { background: #1e1040; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; font-family: Arial, sans-serif; }
+          .flyer-container { max-width: 700px; width: 100%; }
+          .flyer-image { width: 100%; display: block; border-radius: 12px; }
+          .back-btn { display: inline-block; margin-top: 24px; padding: 12px 32px; background: #7c3aed; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 13px; border: none; cursor: pointer; }
+          .back-btn:hover { background: #6d28d9; }
+        </style>
+      </head>
+      <body>
+        <div class="flyer-container">
+          <img src="/flyer.jpeg" alt="NYC 2026 Event Flyer" class="flyer-image">
+          <a href="/" class="back-btn">Back to Registration</a>
+        </div>
+      </body>
+      </html>
+    `;
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end(flyerHtml);
+    return;
+  }
   
   // API routes
   if (parsedUrl.pathname.startsWith('/api/')) {

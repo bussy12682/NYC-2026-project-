@@ -1,4 +1,83 @@
 {
-  "registrations": [],
-  "count": 0
+  "registrations": [
+    {
+      "id": "NYC-001",
+      "name": "Inioluwa Heritage",
+      "email": "enochfisayo434@gmail.com",
+      "phone": "+2349159433288",
+      "gender": "Male",
+      "ageGroup": "16-20",
+      "city": "Ilaor",
+      "parish": "GDGS ZONE",
+      "registeredAt": "2026-05-06T23:02:37.269Z",
+      "attended": false,
+      "thanked": false
+    },
+    {
+      "id": "NYC-002",
+      "name": "Inioluwa Heritage",
+      "email": "georgeabisola3@gmail.com",
+      "phone": "+2349159433288",
+      "gender": "Female",
+      "ageGroup": "16-20",
+      "city": "Ilaor",
+      "parish": "GDGS ZONE",
+      "registeredAt": "2026-05-06T23:06:43.086Z",
+      "attended": false,
+      "thanked": false
+    },
+    {
+      "id": "NYC-003",
+      "name": "Inioluwa Heritage",
+      "email": "georgesandra3450@gmail.com",
+      "phone": "+2349159433288",
+      "gender": "Male",
+      "ageGroup": "16-20",
+      "city": "Ilaor",
+      "parish": "GDGS ZONE",
+      "registeredAt": "2026-05-06T23:24:56.009Z",
+      "attended": false,
+      "thanked": false
+    },
+    {
+      "id": "NYC-004",
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "phone": "+2341234567890",
+      "gender": "Male",
+      "ageGroup": "21-25",
+      "city": "Lagos, Nigeria",
+      "parish": "Abule Egba Zone",
+      "registeredAt": "2026-05-11T15:40:47.124Z",
+      "attended": false,
+      "thanked": false
+    },
+    {
+      "id": "NYC-005",
+      "name": "enoch",
+      "email": "omoniyifisayo8@gmail.com",
+      "phone": "+2349052470834",
+      "gender": "Male",
+      "ageGroup": "21-25",
+      "city": "lagos",
+      "parish": "bbdgs",
+      "registeredAt": "2026-05-13T01:45:54.446Z",
+      "attended": false,
+      "thanked": false
+    },
+    {
+      "id": "NYC-006",
+      "name": "enoch",
+      "email": "omoniyifisayo9@gmail.com",
+      "phone": "+2349052470834",
+      "gender": "Male",
+      "ageGroup": "21-25",
+      "city": "lagos",
+      "parish": "ddfg",
+      "registeredAt": "2026-05-13T01:46:52.796Z",
+      "attended": false,
+      "thanked": false
+    }
+  ],
+  "count": 6
 }

@@ -2,19 +2,52 @@
 const express = require('express');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
-const bodyParser = require('body-parser');
 const fs = require('fs');
 const path = require('path');
 const { google } = require('googleapis');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = parseInt(process.env.PORT, 10) || 3000;
 
 // Middleware
 app.use(cors());
-app.use(bodyParser.json());
+app.use(express.json());
 app.use(express.static(__dirname));
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+
+// Flyer route
+app.get('/flyer', (req, res) => {
+  const flyerHtml = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>NYC 2026 Event Flyer</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #1e1040; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; font-family: Arial, sans-serif; }
+        .flyer-container { max-width: 700px; width: 100%; }
+        .flyer-image { width: 100%; display: block; border-radius: 12px; }
+        .back-btn { display: inline-block; margin-top: 24px; padding: 12px 32px; background: #7c3aed; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 13px; border: none; cursor: pointer; }
+        .back-btn:hover { background: #6d28d9; }
+      </style>
+    </head>
+    <body>
+      <div class="flyer-container">
+        <img src="/flyer.jpeg" alt="NYC 2026 Event Flyer" class="flyer-image">
+        <a href="/" class="back-btn">Back to Registration</a>
+      </div>
+    </body>
+    </html>
+  `;
+  res.send(flyerHtml);
+});
+
+// Serve flyer image
+app.get('/flyer.jpeg', (req, res) => {
+  res.sendFile(path.join(__dirname, 'flyer.jpeg'));
+});
 
 // Data file path
 const DATA_FILE = path.join(__dirname, 'registrations.json');
@@ -25,19 +58,22 @@ if (!fs.existsSync(DATA_FILE)) {
 }
 
 // Email transporter configuration
-// NOTE: Replace with your actual email credentials
+const EMAIL_USER = process.env.EMAIL_USER || 'enochfisayo434@gmail.com';
+const EMAIL_PASS = process.env.EMAIL_PASS || 'sbnxoygamfknaroa';
+const EMAIL_FROM = process.env.EMAIL_FROM || `"NYC 2026 Team" <${EMAIL_USER}>`;
+const ADMIN_EMAILS = process.env.ADMIN_EMAILS
+  ? process.env.ADMIN_EMAILS.split(',').map(email => email.trim()).filter(Boolean)
+  : ['georgeabisola3@gmail.com', 'olalekanolawale61@gmail.com'];
+
+const SPREADSHEET_ID = process.env.SPREADSHEET_ID || '1G_Bh3V6_D6aly7MY1ZtfqhfRPHdP7rixr0-sTmWXYik';
+
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: 'enochfisayo434@gmail.com',
-    pass: 'sbnxoygamfknaroa'
+    user: EMAIL_USER,
+    pass: EMAIL_PASS
   }
 });
-
-const EMAIL_FROM = '"NYC 2026 Team" <enochfisayo434@gmail.com>';
-const ADMIN_EMAILS = ['georgeabisola3@gmail.com', 'olalekanolawale61@gmail.com'];
-
-const SPREADSHEET_ID = '1G_Bh3V6_D6aly7MY1ZtfqhfRPHdP7rixr0-sTmWXYik';
 const auth = new google.auth.GoogleAuth({
   keyFile: './credentials.json', // Path to your service account key file
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
@@ -87,7 +123,7 @@ const getFlyerHtml = (name, ticketId) => `
             <td style="padding:8px 0;border-bottom:1px solid #ede9fe;">
               <span style="font-size:14px;">📅</span> <strong>Date</strong>
             </td>
-            <td style="padding:8px 0;border-bottom:1px solid #ede9fe;text-align:right;color:#6b7280;font-size:14px;">June 12-13, 2026</td>
+            <td style="padding:8px 0;border-bottom:1px solid #ede9fe;text-align:right;color:#6b7280;font-size:14px;">June 13, 2026</td>
           </tr>
           <tr>
             <td style="padding:8px 0;border-bottom:1px solid #ede9fe;">
@@ -97,47 +133,24 @@ const getFlyerHtml = (name, ticketId) => `
           </tr>
           <tr>
             <td style="padding:8px 0;">
-              <span style="font-size:14px;">⏰</span> <strong>FRI-Time</strong>
+              <span style="font-size:14px;">⏰</span> <strong>Start Time</strong>
             </td>
-            <td style="padding:8px 0;text-align:right;color:#6b7280;font-size:14px;">4PM</td>
+            <td style="padding:8px 0;text-align:right;color:#6b7280;font-size:14px;">8:30 AM</td>
           </tr>
         </table>
         <table style="width:100%;border-collapse:collapse;margin-top:16px;">
           <tr>
-            <td style="padding:12px;border:1px solid #ede9fe;border-radius:12px;background:#fff;color:#1e1040;font-size:14px;">FRI Event Details</td>
+            <td style="padding:12px;border:1px solid #ede9fe;border-radius:12px;background:#fff;color:#1e1040;font-size:14px;">Saturday Event Details</td>
           </tr>
           <tr>
-            <td style="padding:12px;border:1px solid #ede9fe;border-radius:12px;background:#faf9ff;color:#6b7280;font-size:14px;">Worship, teaching, and prayer sessions</td>
+            <td style="padding:12px;border:1px solid #ede9fe;border-radius:12px;background:#faf9ff;color:#6b7280;font-size:14px;">Morning Devotion, Praise & Worship, Business session, Question & Answer and final commissioning service.</td>
           </tr>
         </table>
-        <table style="width:100%;border-collapse:collapse;margin-top:16px;">
-          <tr>
-            <td style="padding:8px 0;">
-              <span style="font-size:14px;">⏰</span> <strong>SAT-Time</strong>
-            </td>
-            <td style="padding:8px 0;text-align:right;color:#6b7280;font-size:14px;">8:30AM</td>
-          </tr>
-        </table>
-        <table style="width:100%;border-collapse:collapse;margin-top:16px;">
-          <tr>
-            <td style="padding:12px;border:1px solid #ede9fe;border-radius:12px;background:#fff;color:#1e1040;font-size:14px;">FRI Event Details</td>
-          </tr>
-          <tr>
-            <td style="padding:12px;border:1px solid #ede9fe;border-radius:12px;background:#faf9ff;color:#6b7280;font-size:14px;">Morning Devotion, Worship, Business session, Question & Answer and prayer sessions</td>
-          </tr>
-      </div>
-      
-      <p style="font-size:14px;color:#6b7280;line-height:1.7;margin:0 0 24px;">
-        Please screenshot this email and bring your registration ID along for easy check-in at the venue.
-      </p>
-      
-      <p style="font-size:14px;color:#6b7280;line-height:1.7;margin:0 0 24px;">
-        Get ready for an unforgettable experience of worship, prayer, and divine encounters!
       </p>
       
       <!-- CTA Button -->
       <div style="text-align:center;margin:0 0 24px;">
-        <a href="https://yourwebsite.com" style="display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-weight:700;font-size:14px;">View Full Event Details</a>
+        <a href="http://localhost:3000/flyer" style="display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;padding:14px 32px;border-radius:12px;font-weight:700;font-size:14px;">View Full Event Details</a>
       </div>
     </div>
     
@@ -172,6 +185,16 @@ app.post('/api/register', async (req, res) => {
     
     // Read existing data
     const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const currentCount = Number.isInteger(data.count)
+      ? data.count
+      : (Array.isArray(data.registrations) ? data.registrations.length : 0);
+    const highestId = Array.isArray(data.registrations)
+      ? data.registrations.reduce((max, item) => {
+          const match = /^NYC-(\d{3})$/.exec(item.id);
+          return match ? Math.max(max, Number(match[1])) : max;
+        }, 0)
+      : 0;
+    const nextNumber = Math.max(currentCount, highestId) + 1;
     
     // Check if email already registered
     if (data.registrations.some(r => r.email === email)) {
@@ -179,7 +202,7 @@ app.post('/api/register', async (req, res) => {
     }
     
     // Generate ticket ID
-    const ticketId = 'NYC-' + String(data.count + 1).padStart(3, '0');
+    const ticketId = 'NYC-' + String(nextNumber).padStart(3, '0');
     
     // Create registration record
     const registration = {
@@ -198,7 +221,7 @@ app.post('/api/register', async (req, res) => {
     
     // Save registration
     data.registrations.push(registration);
-    data.count++;
+    data.count = nextNumber;
     fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
     
     // Append to Google Sheets
